@@ -38,6 +38,18 @@ describe('Worker', () => {
         expect(text).not.toContain('<option value="comprehensive">');
     });
 
+    it('GET / renders the custom centered footer without Docs, GitHub or version badge', async () => {
+        const app = createTestApp();
+        const res = await app.request('http://localhost/');
+        const text = await res.text();
+        expect(text).toContain('版权信息 © 2027 澳门银河网络科技');
+        expect(text).not.toContain('>Docs<');
+        expect(text).not.toContain('>GitHub<');
+        expect(text).not.toContain('>v2.5.0<');
+        expect(text).not.toContain('releases/tag/v2.5.0');
+        expect(text).toContain('text-center">版权信息 © 2027 澳门银河网络科技</p>');
+    });
+
     it('GET /singbox returns JSON', async () => {
         const app = createTestApp();
         const config = 'vmess://ew0KICAidiI6ICIyIiwNCiAgInBzIjogInRlc3QiLA0KICAiYWRkIjogIjEuMS4xLjEiLA0KICAicG9ydCI6ICI0NDMiLA0KICAiaWQiOiAiYWRkNjY2NjYtODg4OC04ODg4LTg4ODgtODg4ODg4ODg4ODg4IiwNCiAgImFpZCI6ICIwIiwNCiAgInNjeSI6ICJhdXRvIiwNCiAgIm5ldCI6ICJ3cyIsDQogICJ0eXBlIjogIm5vbmUiLA0KICAiaG9zdCI6ICIiLA0KICAicGF0aCI6ICIvIiwNCiAgInRscyI6ICJ0bHMiDQp9';
@@ -101,6 +113,7 @@ describe('Worker', () => {
         const text = await res.text();
         expect(text).toContain('proxies:');
     });
+
     it('GET /clash rejects empty url-test proxy groups with a diagnostic error', async () => {
         const app = createTestApp();
         const config = `
