@@ -81,7 +81,6 @@ export const formLogicFn = (t) => {
                 ua: false          // User Agent
             },
             selectedRules: [],
-            selectedPredefinedRule: 'balanced',
             subconverterCopied: false,
             groupByCountry: false,
             includeAutoSelect: true,
@@ -152,9 +151,7 @@ export const formLogicFn = (t) => {
                     }
                 }
 
-                // Initialize rules
-                this.applyPredefinedRule();
-
+                // Rules start unselected; users opt in explicitly
                 // Watchers to save state
                 this.$watch('input', val => {
                     localStorage.setItem('inputTextarea', val);
@@ -183,26 +180,11 @@ export const formLogicFn = (t) => {
                 this.accordionSections[section] = !this.accordionSections[section];
             },
 
-            applyPredefinedRule() {
-                if (this.selectedPredefinedRule === 'custom') return;
-
-                // PREDEFINED_RULE_SETS will be injected globally
-                const rules = window.PREDEFINED_RULE_SETS;
-                if (rules && rules[this.selectedPredefinedRule]) {
-                    this.selectedRules = rules[this.selectedPredefinedRule];
-                }
-            },
-
             getSubconverterUrl() {
                 const origin = window.location.origin;
                 const params = new URLSearchParams();
 
-                // Use preset name directly if a predefined rule set is selected
-                if (this.selectedPredefinedRule && this.selectedPredefinedRule !== 'custom') {
-                    params.append('selectedRules', this.selectedPredefinedRule);
-                } else if (this.selectedPredefinedRule === 'custom') {
-                    params.append('selectedRules', JSON.stringify(this.selectedRules));
-                }
+                params.append('selectedRules', JSON.stringify(this.selectedRules));
 
                 // Include customRules when available (best-effort; may make URL long)
                 try {
@@ -383,7 +365,6 @@ export const formLogicFn = (t) => {
                     if (this.enableClashUI) params.append('enable_clash_ui', 'true');
                     if (this.externalController) params.append('external_controller', this.externalController);
                     if (this.externalUiDownloadUrl) params.append('external_ui_download_url', this.externalUiDownloadUrl);
-
                     // Add configId if present in URL
                     const urlParams = new URLSearchParams(window.location.search);
                     const configId = this.currentConfigId || urlParams.get('configId');
@@ -593,7 +574,6 @@ export const formLogicFn = (t) => {
                         const parsed = JSON.parse(selectedRules);
                         if (Array.isArray(parsed)) {
                             this.selectedRules = parsed;
-                            this.selectedPredefinedRule = 'custom';
                         }
                     } catch (e) {
                         console.warn('Failed to parse selectedRules:', e);
