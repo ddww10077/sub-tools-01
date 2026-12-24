@@ -100,7 +100,7 @@ describe('AnyTLS protocol support', () => {
             password: 'letmein',
             udp: true,
             sni: 'real.example.com',
-            'skip-cert-verify': false
+            'skip-cert-verify': true
         });
     });
 

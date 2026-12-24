@@ -23,7 +23,7 @@ function realityUri(value) {
 }
 
 describe('VLESS Reality ML-KEM option', () => {
-    it.each(CASES)('preserves %s as an optional boolean in Mihomo YAML', async (value, expected) => {
+    it.each(CASES)('parses %s as an optional boolean and omits it from Mihomo YAML', async (value, expected) => {
         const uri = realityUri(value);
         const parsed = await ProxyParser.parse(uri);
         const builder = new ClashConfigBuilder(uri, 'minimal', [], null, 'en-US', 'mihomo/1.0');
@@ -42,14 +42,14 @@ describe('VLESS Reality ML-KEM option', () => {
             network: 'tcp',
             'reality-opts': {
                 'public-key': 'TEST_PUBLIC_KEY',
-                'short-id': 'c94',
-                ...(expected !== undefined ? { [OPTION]: expected } : {})
+                'short-id': 'c94'
             },
-            tfo: false,
-            'skip-cert-verify': false,
+            'skip-cert-verify': true,
             udp: true,
             flow: 'xtls-rprx-vision'
         });
+        expect(config.proxies[0]).not.toHaveProperty('tfo');
+        expect(config.proxies[0]['reality-opts']).not.toHaveProperty(OPTION);
         if (expected === undefined) {
             expect(parsed.tls.reality).not.toHaveProperty('support_x25519mlkem768');
         } else {
@@ -60,7 +60,7 @@ describe('VLESS Reality ML-KEM option', () => {
     it.each([
         ['vless', '00000000-0000-4000-8000-800000000001'],
         ['trojan', undefined]
-    ])('preserves the option through Clash YAML input and Mihomo output for %s', async (type, uuid) => {
+    ])('omits the option from Mihomo output for %s', async (type, uuid) => {
         const input = `proxies:
   - name: Reality-YAML
     type: ${type}
@@ -75,7 +75,13 @@ describe('VLESS Reality ML-KEM option', () => {
         const builder = new ClashConfigBuilder(input, 'minimal', [], null, 'en-US', 'mihomo/1.0');
         const config = yaml.load(await builder.build());
 
-        expect(config.proxies[0]['reality-opts'][OPTION]).toBe(true);
+        expect(config.proxies[0]['reality-opts']).toEqual({
+            'public-key': 'TEST_PUBLIC_KEY',
+            'short-id': 'c94'
+        });
+        expect(config.proxies[0]['reality-opts']).not.toHaveProperty(OPTION);
+        expect(config.proxies[0]).not.toHaveProperty('tfo');
+        expect(config.proxies[0]['skip-cert-verify']).toBe(true);
     });
 
     it.each(CASES)('keeps sing-box output unchanged for %s', async (value) => {
@@ -109,16 +115,24 @@ describe('VLESS Reality ML-KEM option', () => {
     });
 
     it.each([['true', true], ['false', false], [undefined, undefined]])(
-        'uses the same Reality option mapping for Trojan (%s)', async (value, expected) => {
+        'uses the same Reality option mapping for Trojan input (%s) but omits it from output', async (value, expected) => {
             const uri = realityUri(value).replace('vless://', 'trojan://');
+            const parsed = await ProxyParser.parse(uri);
             const builder = new ClashConfigBuilder(uri, 'minimal', [], null, 'en-US');
             const config = yaml.load(await builder.build());
 
+            if (expected === undefined) {
+                expect(parsed.tls.reality).not.toHaveProperty('support_x25519mlkem768');
+            } else {
+                expect(parsed.tls.reality.support_x25519mlkem768).toBe(expected);
+            }
             expect(config.proxies[0]['reality-opts']).toEqual({
                 'public-key': 'TEST_PUBLIC_KEY',
-                'short-id': 'c94',
-                ...(expected !== undefined ? { [OPTION]: expected } : {})
+                'short-id': 'c94'
             });
+            expect(config.proxies[0]['reality-opts']).not.toHaveProperty(OPTION);
+            expect(config.proxies[0]).not.toHaveProperty('tfo');
+            expect(config.proxies[0]['skip-cert-verify']).toBe(true);
         }
     );
 });
