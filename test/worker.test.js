@@ -26,6 +26,18 @@ describe('Worker', () => {
         expect(text).toContain('Sublink Worker');
     });
 
+    it('GET / has no rule preset selector', async () => {
+        const app = createTestApp();
+        const res = await app.request('http://localhost/');
+        const text = await res.text();
+        expect(text).not.toContain('selectedPredefinedRule');
+        expect(text).not.toContain('applyPredefinedRule');
+        expect(text).not.toContain('<option value="custom">');
+        expect(text).not.toContain('<option value="minimal">');
+        expect(text).not.toContain('<option value="balanced">');
+        expect(text).not.toContain('<option value="comprehensive">');
+    });
+
     it('GET /singbox returns JSON', async () => {
         const app = createTestApp();
         const config = 'vmess://ew0KICAidiI6ICIyIiwNCiAgInBzIjogInRlc3QiLA0KICAiYWRkIjogIjEuMS4xLjEiLA0KICAicG9ydCI6ICI0NDMiLA0KICAiaWQiOiAiYWRkNjY2NjYtODg4OC04ODg4LTg4ODgtODg4ODg4ODg4ODg4IiwNCiAgImFpZCI6ICIwIiwNCiAgInNjeSI6ICJhdXRvIiwNCiAgIm5ldCI6ICJ3cyIsDQogICJ0eXBlIjogIm5vbmUiLA0KICAiaG9zdCI6ICIiLA0KICAicGF0aCI6ICIvIiwNCiAgInRscyI6ICJ0bHMiDQp9';
@@ -89,7 +101,6 @@ describe('Worker', () => {
         const text = await res.text();
         expect(text).toContain('proxies:');
     });
-
     it('GET /clash rejects empty url-test proxy groups with a diagnostic error', async () => {
         const app = createTestApp();
         const config = `

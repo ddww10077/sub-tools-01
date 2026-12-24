@@ -32,4 +32,14 @@ describe('formLogic toString fix', () => {
     expect(typeof data.toggleAccordion).toBe('function');
     expect(data.showAdvanced).toBe(false);
   });
+
+  it('keeps all rules unchecked by default and has no preset selector state', () => {
+    const fakeWindow = { APP_TRANSLATIONS: {} };
+    const fn = new Function('window', '(' + formLogicFn.toString() + ')(); return window;');
+    const result = fn(fakeWindow);
+    const data = result.formData();
+    expect(data.selectedRules).toEqual([]);
+    expect(data).not.toHaveProperty('selectedPredefinedRule');
+    expect(typeof data.applyPredefinedRule).toBe('undefined');
+  });
 });
