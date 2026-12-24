@@ -116,4 +116,18 @@ ss://YWVzLTEyOC1nY206dGVzdA@example.com:444#US-Node-1
     expect(fallbackGroup).toBeDefined();
     expect(fallbackGroup.proxies[0]).not.toBe('DIRECT');
   });
+
+  it('should emit each proxy as a single flow-style line while keeping other sections block-style', async () => {
+    const input = 'ss://YWVzLTEyOC1nY206cHc=@1.2.3.4:8388?plugin=obfs-local%3Bobfs%3Dhttp%3Bobfs-host%3Da.com#香港 高级 01';
+    const builder = new ClashConfigBuilder(input, 'minimal', [], null, 'zh-CN', 'test-agent');
+    const yamlText = await builder.build();
+
+    const proxyLines = yamlText.split('\n').filter(line => line.startsWith('  - {'));
+    expect(proxyLines).toHaveLength(1);
+    expect(proxyLines[0]).toMatch(/^  - \{name: 香港 高级 01, .*plugin-opts: \{.*\}\}$/);
+    expect(yamlText).toMatch(/^proxy-groups:\n  - type: select$/m);
+
+    const built = yaml.load(yamlText);
+    expect(built.proxies[0]).toMatchObject({ name: '香港 高级 01', type: 'ss', port: 8388 });
+  });
 });

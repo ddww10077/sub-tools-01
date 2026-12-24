@@ -721,6 +721,16 @@ export class ClashConfigBuilder extends BaseConfigBuilder {
             this.config['secret'] = secret;
         }
 
-        return yaml.dump(this.config);
+        const proxies = Array.isArray(this.config.proxies) ? this.config.proxies : [];
+        if (proxies.length === 0) {
+            return yaml.dump(this.config);
+        }
+
+        // Keep each proxy on a single flow-style line (like mihomo output) instead of block layout.
+        const flowProxies = proxies
+            .map(proxy => `  - ${yaml.dump(proxy, { flowLevel: 0, lineWidth: -1 }).trimEnd()}`)
+            .join('\n');
+        const output = yaml.dump({ ...this.config, proxies: [] });
+        return output.replace(/^proxies: \[\]$/m, `proxies:\n${flowProxies}`);
     }
 }
